@@ -1,8 +1,8 @@
 {
   "title": "Two-character skit (template: cast voices, per-speaker lip-sync, moods, reactions)",
-  "cast": {"max": {"voice": "am_puck", "speed": 1.08}, "zoe": {"voice": "af_bella", "speed": 1.05}},
+  "cast": {"max": {"voice": "am_puck", "speed": 1.08, "caption": "#4F9DFF"}, "zoe": {"voice": "af_bella", "speed": 1.05, "caption": "#FF6FAE"}},
   "music": {"style": "funny", "seed": 4},
-  "captions": {"style": "pop", "y": "44%"},
+  "captions": {"style": "pop", "y": "44%", "tags": true},
   "layers": [
     {
       "type": "character",

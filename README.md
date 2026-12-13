@@ -9,6 +9,8 @@ You describe a short in a JSON/YAML project file; Reel does the voice, animation
 export, all on your machine. No API keys, no accounts, no cloud.
 
 - **AI voices**: Kokoro-82M (ONNX, CPU, ~8x realtime), 54 voices, blends, voice effects (robot, deep, radio...)
+- **Multiple voices per video**: a `cast` of speakers (narrator + characters), `name: line` script shorthand,
+  per-speaker caption colors and name tags, lip-sync that follows whoever is talking (2D characters, images, 3D models)
 - **2D animation**: text, emoji, images/SVG, video, shapes, particles, a lip-synced cartoon character,
   keyframes and ~45 animation presets, camera moves, 16 transitions
 - **3D**: GPU-rendered primitives, imported models (glTF/OBJ/STL, FBX/PLY/USD/.blend via Blender), extruded

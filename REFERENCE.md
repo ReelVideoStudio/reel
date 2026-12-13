@@ -73,7 +73,7 @@ Top-level keys:
 | `fps` | 30 | |
 | `bg` | `"#101014"` | default scene background |
 | `voice` | `af_heart` | `"name"` or `{voice, speed, fx, lang, volume}` |
-| `cast` | — | `{speaker: voice-config}`; lines with that `speaker` use it, and the character `name`d the same lip-syncs to them |
+| `cast` | — | `{speaker: voice-config}`; lines with that `speaker` use it, and the character `name`d the same lip-syncs to them. A voice-config may also hold `caption` (that speaker's caption look, see Multiple voices) |
 | `music` | none | style name, file path, `{style, seed, bpm, key, scale, volume, duck, fade_in, fade_out}` or `{src, start, volume, loop, duck}`. Volume defaults 0.22 with voice / 0.6 without; `duck` (auto when voice) lowers music under speech |
 | `captions` | on when there is speech | `false`, style name, or object (below) |
 | `transition` | `none` | default transition into every scene: name or `{type, dur, ease, sfx}` |
@@ -85,7 +85,7 @@ Top-level keys:
 
 | key | notes |
 |---|---|
-| `say` | `"text"` or list of lines: `"text"` / `{text, speaker, voice, speed, fx, volume, gap, delay}`. `[pause 0.8]` inside text inserts silence |
+| `say` | `"text"` or list of lines: `"text"` / `{text, speaker, voice, speed, fx, volume, gap, delay}`. `[pause 0.8]` inside text inserts silence. Script shorthand: `"bob: Hi!\namy: Hey."` = one line per `cast` name (see Multiple voices) |
 | `speaker`, `voice` | defaults for this scene's lines |
 | `dur` | fixed duration. Otherwise = voice length + `pad`, or video length, or 3 s |
 | `min_dur`, `pad`, `lead`, `gap` | per-scene overrides |
@@ -214,6 +214,9 @@ Keys: `size` 500 (px), `color` (overrides a file's materials), `tint` (multiplie
 `[x, y, z]`), `fov` 30 (lower = flatter, animatable for dolly zoom), `light` studio|soft|dramatic|top|flat or
 a direction `[x, y, z]`, `light_power`, `ambient`, `rim`, `outline` + `outline_color` (toon silhouette),
 cards: `depth` (px), `bevel` (px, rounded edges), `side_color` (default: darker face / picture colors).
+Lip-sync: `talk: true|"speaker"` squash-bounces the model with that voice; add `talk_src: "mouth-open.glb"` to
+swap to a second model while the speaker talks instead (export both from the same scene so they line up — they
+share the `src` model's centering/scale; give both identical bounds, e.g. two tiny anchor triangles at the corners).
 
 **text3d** — extruded 3D text: all **text** styling keys (`text font size color gradient stroke box upper width
 ...`) + `depth` (default 0.28 × size), `bevel`, `side_color`, `metal`, `rough`, `shading`, `light`, `rx ry rz
@@ -236,6 +239,36 @@ break at punctuation and scene changes. Styles:
 
 Override any of `font size color highlight stroke stroke_color words chars upper width word_space x y`.
 Recommended `y` 45–72% (inside the safe zone, not covering the main visual).
+Per speaker: `speakers: true` (each speaker gets its own highlight color; or a list of colors), `tags: true` (a
+name pill above each caption + `[NAME]` labels in the `.srt`), and `cast.<name>.caption` (below). A caption chunk never
+mixes two speakers.
+
+## Multiple voices
+
+Any number of voices per video: define each speaker once in `cast` and tag lines with `speaker`.
+
+```json
+{
+  "cast": {
+    "narrator": {"voice": "bm_george", "speed": 0.98, "caption": "#FFE14D"},
+    "cell":     {"voice": "am_puck", "fx": "pitch:1.22", "caption": {"highlight": "#FF5C8A", "label": "BRAINCELL"}}
+  },
+  "captions": {"style": "bold", "tags": true},
+  "scenes": [
+    {"say": [{"speaker": "narrator", "text": "Okay. What did they do?"}, {"speaker": "cell", "text": "They existed."}]},
+    {"say": "narrator: He's googling how to spell superior.\ncell: THE COMPUTER IS IN ON IT!"}
+  ]
+}
+```
+
+- Script shorthand: in a `say` string, a line starting with a `cast` name and a colon becomes that speaker's line
+  (case-insensitive; lines without a prefix continue the previous speaker). Only cast names split, so ordinary
+  colons ("Population: one.") stay text. Use the object form for per-line `delay`, `gap`, `speed`, `fx`.
+- `cast.<name>.caption`: a color (= highlight) or `{highlight, color, stroke, stroke_color, font, size, upper,
+  word_space, x, y, width, label, tag_color}`; `label` is the name tag text (default: the speaker name, uppercased).
+- Lip-sync follows the speaker: a `character` with the same `name`, an `image` with `talk: "name"`, or a 3D
+  `model` with `talk: "name"` (+ `talk_src`) only move on that speaker's lines.
+- A scene's `voice` / a line's `voice` override the cast voice for one-offs (e.g. a narrator line in another voice).
 
 ### Transitions
 
@@ -315,6 +348,8 @@ once into `models/cutout`, ~1 s per image). Quick slideshow without a project:
   keyframes for exact turns (`"ry": [[0, -30], ["@word", 30, "outBack"]]`), `spin` for constant rotation.
 - Unknown orientation of an imported model: `reel import model.glb --preview` (shows ry 0/90/180/270).
 - Big title in 3D: `text3d` with `in: "tumble"` or `"flip-x"` + `loop: "rock"` + `shadow: true`.
+- Talking 3D character: model it twice (mouth closed / open) and use `src` + `talk_src` + `talk: "speaker"`;
+  mood changes = more variants on separate layers cut by time (`end`/`start`).
 - Template with everything: `reel new x.json -t 3d`.
 
 ## Editing real footage

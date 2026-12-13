@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT))
 os.environ.setdefault("REEL_QUIET", "1")
 
 from reel import anim, music, sfx  # noqa: E402
-from reel.plan import Cue, build  # noqa: E402
+from reel.plan import Cue, build, write_srt  # noqa: E402
 from reel.render import render_frames, render_video  # noqa: E402
 from reel.text import Layout  # noqa: E402
 from reel.util import ReelError, measure_lufs, media_info, parse_ranges, parse_time, px, rgba  # noqa: E402
@@ -75,6 +75,40 @@ def _glb(path):
     out = b"glTF" + st.pack("<II", 2, 12 + 8 + len(jb) + 8 + len(binb))
     out += st.pack("<II", len(jb), 0x4E4F534A) + jb + st.pack("<II", len(binb), 0x004E4942) + binb
     Path(path).write_bytes(out)
+
+
+def test_voices(tmp):
+    import numpy as np
+    import skia
+    p = tmp / "voices.json"
+    p.write_text(json.dumps({
+        "cast": {"bob": {"voice": "am_michael", "caption": "#ff0000"}, "amy": {"voice": "af_bella"}},
+        "captions": {"style": "bold", "speakers": True, "tags": True},
+        "scenes": [{"say": "bob: Population: one.\nAMY: Hi Bob,\nhow are you?", "bg": "#000000"},
+                   {"say": "Status: plain narration.", "voice": "bf_emma", "bg": "#000000"}]}))
+    plan = build(p, quiet=True)
+    s0 = [w for w in plan.words if w["scene"] == 0]
+    spk = [w["speaker"] for w in s0]
+    check("script shorthand: one line per cast name", spk == ["bob"] * 2 + ["amy"] * 5 and s0[0]["w"] == "Population:",
+          " ".join(f"{w['w']}/{w['speaker']}" for w in s0))
+    s1 = [w for w in plan.words if w["scene"] == 1]
+    check("colons without a cast name stay text", s1[0]["w"] == "Status:" and s1[0]["speaker"] is None)
+    check("caption chunks never mix speakers", all(len({w["speaker"] for w in c["words"]}) == 1 for c in plan.chunks))
+    sp = plan.captions["_speakers"]
+    check("per-speaker caption colors (explicit + auto)", sp["bob"]["highlight"] == "#ff0000"
+          and sp["amy"]["highlight"] not in (None, "#ff0000") and sp["amy"]["label"] == "AMY", str(sp))
+    write_srt(plan, tmp / "voices.srt")
+    srt = (tmp / "voices.srt").read_text()
+    check("srt speaker labels", "[BOB] Population:" in srt and "[AMY]" in srt, srt[:120].replace("\n", " | "))
+    # amy's active word is drawn in her auto color, and a name tag pill appears above the caption
+    amy = next(w for w in s0 if w["speaker"] == "amy")
+    im = render_frames(plan, [amy["start"] + 0.05], 1.0)[0]
+    a = np.asarray(im.toarray(colorType=skia.kRGBA_8888_ColorType))[..., :3].astype(int)
+    r, g, b, _ = rgba(sp["amy"]["highlight"])
+    hit = (np.abs(a - [r, g, b]).sum(axis=2) < 40)
+    rows = np.nonzero(hit.any(axis=1))[0]
+    check("speaker color + tag drawn", hit.sum() > 500 and rows.max() - rows.min() > 80,
+          f"{hit.sum()} px over rows {rows.min() if len(rows) else -1}-{rows.max() if len(rows) else -1}")
 
 
 def test_images(tmp):
@@ -206,6 +240,29 @@ def test_3d(tmp):
     corner = arrs[1][2, 2, :3]
     check("camera tilt keeps frame covered", corner[2] > 200, str(corner))
     check("text3d over flip transition", arrs[3][..., 1].mean() > 100 and (arrs[3][..., 0] > 200).any())
+    # model lip-sync: talk_src swaps to the mouth-open model while that speaker talks; talk alone squash-bounces
+    p = tmp / "talk3d.json"
+    p.write_text(json.dumps({"cast": {"bob": {"voice": "am_michael"}}, "captions": False, "scenes": [{
+        "say": [{"text": "Hello hello hello there my friend.", "speaker": "bob", "delay": 0.4}], "bg": "#000000",
+        "layers": [{"type": "model", "src": str(tmp / "quad.glb"), "talk_src": str(obj), "talk": "bob", "size": 600,
+                    "light": "flat", "x": 300},
+                   {"type": "model", "model": "cube", "talk": True, "size": 300, "x": 800, "color": "#ffffff"}]}]}))
+    plan = build(p, quiet=True)
+    ts = [0.1] + [i / 30 for i in range(int(plan.words[0]["start"] * 30), int(plan.total * 30) - 12, 2)]
+    envs = [plan.env_at("bob", t) for t in ts]
+    loud = ts[1 + max(range(len(ts) - 1), key=lambda i: envs[i + 1])]
+    a0, a1 = [np.asarray(i.toarray(colorType=skia.kRGBA_8888_ColorType)) for i in render_frames(plan, [0.1, loud], 0.5)]
+
+    def green(a):
+        q = a[:, :300, :3].reshape(-1, 3).astype(int)
+        return ((q[:, 1] > 100) & (q[:, 0] < 90)).mean()
+
+    def height(a):
+        rows = np.nonzero((a[:, 330:, :3].max(axis=2) > 40).any(axis=1))[0]
+        return rows.max() - rows.min() if len(rows) else 0
+    check("model talk_src swaps while speaking", green(a0) < 0.001 < green(a1) and (a0[:, :300, 0] > 200).any(),
+          f"green {green(a0):.4f} -> {green(a1):.4f} (env {max(envs):.2f})")
+    check("model talk squash-bounces", height(a1) > height(a0), f"{height(a0)} -> {height(a1)} px")
 
 
 def main():
@@ -272,6 +329,9 @@ def main():
                         "-t", "8", "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac", str(tmp / "footage.mp4")], check=True)
         plan = build(tmp / "edit.json", quiet=True)
         check("edit template plans", abs(plan.total - 5.5) < 0.05 and len(plan.words) > 0, f"{plan.total}s {len(plan.words)} words")
+
+        section("multiple voices (cast, script shorthand, per-speaker captions)")
+        test_voices(tmp)
 
         section("images (formats, animation, EXIF, outline, cutout)")
         test_images(tmp)

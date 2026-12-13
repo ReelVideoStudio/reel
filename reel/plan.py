@@ -20,7 +20,7 @@ TEXT_STYLE = {"text", "font", "size", "color", "stroke", "stroke_color", "align"
 MODEL_KEYS = {"model", "src", "image", "video", "emoji", "text", "size", "w", "h", "depth", "bevel", "color", "tint",
               "side_color", "side_shade", "metal", "rough", "shading", "rz", "spin", "fov", "up", "wireframe",
               "outline", "outline_color", "light", "light_power", "ambient", "rim", "glow", "dims", "tube", "crop",
-              "speed", "trim", "video_loop", "cutout"}
+              "speed", "trim", "video_loop", "cutout", "talk", "talk_src", "speaker"}
 TYPE_KEYS = {
     "text": {"text", "font", "size", "color", "stroke", "stroke_color", "align", "width", "line_height",
              "tracking", "upper", "box", "box_pad", "box_radius", "highlight", "highlight_color", "glow", "gradient",
@@ -40,7 +40,12 @@ TYPE_KEYS = {
     "particles": {"mode", "count", "colors", "emoji", "size", "speed", "spread", "gravity", "seed", "area", "life", "char"},
     "progress": {"color", "bg", "height", "pos", "radius"},
 }
-CAPTION_KEYS = {"style", "font", "size", "color", "highlight", "stroke", "stroke_color", "words", "chars",
+# per-speaker caption overrides (cast.<name>.caption) and the auto palette for `captions.speakers`
+SPEAKER_CAPTION_KEYS = {"font", "size", "color", "highlight", "stroke", "stroke_color", "upper", "word_space", "x", "y",
+                        "width", "label", "tag_color"}
+SPEAKER_PALETTE = ["#FFE600", "#4FD1FF", "#FF5C8A", "#7CFF6B", "#C38BFF", "#FF9F43"]
+CAPTION_KEYS = {"speakers", "tags",
+                "style", "font", "size", "color", "highlight", "stroke", "stroke_color", "words", "chars",
                 "upper", "width", "word_space", "x", "y"}
 TRANSITIONS = ["none", "cut", "fade", "slide-left", "slide-right", "slide-up", "slide-down", "zoom", "wipe",
                "circle", "whip", "flash", "push-left", "push-up", "cube", "cube-up", "flip", "flip-up"]
@@ -107,15 +112,36 @@ def _norm_voice(v):
     return dict(v)
 
 
-def _lines(say, speaker):
+def _script(text, speaker, cast):
+    """Script shorthand: "bob: Hi!\namy: Hey." -> one line per cast speaker. Only names defined in `cast` split a
+    line, so ordinary colons ("Population: one.") stay text; unprefixed lines continue the previous speaker."""
+    names = {n.lower(): n for n in cast}
+    if not names or ":" not in text:
+        return [{"text": text, "speaker": speaker}]
+    out = []
+    for raw in text.splitlines():
+        m = re.match(r"\s*([^\s:][^:]{0,40}?)\s*:\s*(.*)$", raw)
+        if m and m.group(1).lower() in names:
+            out.append({"text": m.group(2).strip(), "speaker": names[m.group(1).lower()]})
+        elif raw.strip():
+            if out:
+                out[-1]["text"] = (out[-1]["text"] + " " + raw.strip()).strip()
+            else:
+                out.append({"text": raw.strip(), "speaker": speaker})
+    out = [ln for ln in out if ln["text"]]
+    return out if any(ln["speaker"] != speaker for ln in out) else [{"text": text, "speaker": speaker}]
+
+
+def _lines(say, speaker, cast=None):
+    cast = cast or {}
     if say is None:
         return []
     if isinstance(say, str):
-        return [{"text": say, "speaker": speaker}]
+        return _script(say, speaker, cast)
     out = []
     for it in say:
         if isinstance(it, str):
-            out.append({"text": it, "speaker": speaker})
+            out.extend(_script(it, speaker, cast))
         else:
             d = dict(it)
             d.setdefault("speaker", speaker)
@@ -283,6 +309,11 @@ def _prep_media(L, spec, plan, where):
             if spec.get("src"):
                 from .three import prepare_model
                 L["_model"] = prepare_model(spec["src"], plan.base)
+            if spec.get("talk_src"):
+                if not spec.get("src"):
+                    raise ReelError("`talk_src` on a model layer needs `src` (the mouth-closed model)")
+                from .three import prepare_model
+                L["_model_talk"] = prepare_model(spec["talk_src"], plan.base)
             if spec.get("image"):
                 L["image"] = images.prepare(spec["image"], plan.base)
                 if spec.get("cutout"):
@@ -342,6 +373,17 @@ def build(path, draft=False, quiet=False) -> Plan:
             plan.warnings.append(f"top level: unknown key {k!r} (ignored)")
     vdef = _norm_voice(raw.get("voice"))
     cast = {k: _norm_voice(v) for k, v in (raw.get("cast") or {}).items()}
+    cast_captions = {}
+    for name, v in cast.items():  # caption look per speaker lives next to its voice; keep it out of the TTS config
+        cc = v.pop("caption", None)
+        if cc is None:
+            continue
+        cc = {"highlight": cc} if isinstance(cc, str) else dict(cc)
+        for k in cc:
+            if k not in SPEAKER_CAPTION_KEYS:
+                plan.warnings.append(f"cast.{name}.caption: unknown key {k!r} (ignored). Keys: "
+                                     f"{', '.join(sorted(SPEAKER_CAPTION_KEYS))}")
+        cast_captions[name] = {k: cc[k] for k in cc if k in SPEAKER_CAPTION_KEYS}
     default_tr = raw.get("transition", "none")
     pad_default = float(raw.get("pad", 0.35))
     gap_default = float(raw.get("gap", 0.18))
@@ -362,7 +404,7 @@ def build(path, draft=False, quiet=False) -> Plan:
         cursor = float(sc.get("lead", lead_default))
         voice_end = 0.0
         swords = []
-        for k, ln in enumerate(_lines(sc.get("say"), sc.get("speaker"))):
+        for k, ln in enumerate(_lines(sc.get("say"), sc.get("speaker"), cast)):
             spk = ln.get("speaker")
             vcfg = {**vdef, **cast.get(spk, {}), **_norm_voice(sc.get("voice")), **_norm_voice(ln.get("voice"))}
             for key in ("speed", "fx", "lang", "volume"):
@@ -507,6 +549,21 @@ def build(path, draft=False, quiet=False) -> Plan:
             if k not in CAPTION_KEYS:
                 plan.warnings.append(f"captions: unknown key {k!r} (ignored). Keys: {', '.join(sorted(CAPTION_KEYS))}")
         c = {**CAPTION_STYLES[style], **cap, "style": style}
+        # per-speaker looks: explicit cast.<name>.caption, plus auto colors when `speakers` is on
+        spk = {}
+        order = list(cast) + [w["speaker"] for w in plan.words if w.get("speaker") and w["speaker"] not in cast]
+        auto = c.get("speakers")
+        palette = auto if isinstance(auto, list) else SPEAKER_PALETTE
+        n = 0
+        for name in dict.fromkeys(order):
+            o = dict(cast_captions.get(name, {}))
+            if auto and "highlight" not in o:
+                o["highlight"] = palette[n % len(palette)]
+                n += 1
+            if o or c.get("tags"):
+                o.setdefault("label", str(name).upper())
+                spk[name] = o
+        c["_speakers"] = spk
         plan.captions = c
         eligible = [w for w in plan.words if plan.scenes[w["scene"]]["captions"] is not False]
         plan.chunks = make_chunks(eligible, int(c["words"]), int(c["chars"]), plan)
@@ -576,6 +633,7 @@ def make_chunks(words, max_words, max_chars, plan):
             prev = cur[-1]
             text_len = sum(len(x["w"]) + 1 for x in cur) + len(w["w"])
             if (len(cur) >= max_words or text_len > max_chars or w["scene"] != prev["scene"]
+                    or w.get("speaker") != prev.get("speaker")
                     or w["start"] - prev["end"] > 0.7 or re.search(r"[.!?;:]$", prev["w"])
                     or (re.search(r",$", prev["w"]) and len(cur) >= 2)):
                 flush()
@@ -591,6 +649,7 @@ def make_chunks(words, max_words, max_chars, plan):
             end = min(end, nxt)
         c["end"] = max(min(end, sc_end), c["start"] + 0.2)
         c["text"] = " ".join(w["w"] for w in c["words"])
+        c["speaker"] = c["words"][0].get("speaker")
     return chunks
 
 
@@ -625,6 +684,14 @@ def write_srt(plan: Plan, path):
         s, ms = divmod(ms, 1000)
         return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
 
-    out = [f"{i}\n{ts(c['start'])} --> {ts(c['end'])}\n{c['text']}\n" for i, c in enumerate(chunks, 1)]
+    tags = bool(plan.captions and plan.captions.get("tags"))
+    spk = (plan.captions or {}).get("_speakers", {})
+
+    def text(c):
+        who = c.get("speaker")
+        if tags and who:  # YouTube CC convention: speaker label in front of the line
+            return f"[{spk.get(who, {}).get('label', str(who).upper())}] {c['text']}"
+        return c["text"]
+    out = [f"{i}\n{ts(c['start'])} --> {ts(c['end'])}\n{text(c)}\n" for i, c in enumerate(chunks, 1)]
     Path(path).write_text("\n".join(out))
     return path

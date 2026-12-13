@@ -1,6 +1,6 @@
 [project]
 name = "reel"
-version = "1.1.0"
+version = "1.2.0"
 description = "CLI toolkit for YouTube Shorts: Kokoro AI voices, skia 2D + GPU 3D animation, image/model import, procedural music & SFX, captions, cutting and export."
 requires-python = ">=3.12"
 readme = "README.md"

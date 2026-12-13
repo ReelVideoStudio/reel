@@ -1133,16 +1133,43 @@ class Captions:
     def __init__(self, cfg, plan, R):
         self.cfg, self.plan, self.R = cfg, plan, R
         self._lay = {}
+        self._tag = {}
         self.starts = [ch["start"] for ch in plan.chunks]
+        self.speakers = cfg.get("_speakers") or {}
+
+    def cfg_for(self, ch):
+        """Caption style for one chunk: the global style + its speaker's overrides (cast.<name>.caption)."""
+        o = self.speakers.get(ch.get("speaker"))
+        return {**self.cfg, **o} if o else self.cfg
 
     def layout(self, k):
         lay = self._lay.get(k)
         if lay is None:
-            c = self.cfg
+            c = self.cfg_for(self.plan.chunks[k])
             lay = Layout(self.plan.chunks[k]["text"], c["font"], float(c["size"]), px(c.get("width", 920), self.R.W),
                          "center", 1.12, 0, bool(c.get("upper", True)), float(c.get("word_space", 1.3)))
             self._lay[k] = lay
         return lay
+
+    def draw_tag(self, c, cfg, cx, top):
+        """Speaker name pill centered above the caption block (`captions.tags`)."""
+        label = str(cfg.get("label", ""))
+        if not label:
+            return
+        size = float(cfg["size"]) * 0.42
+        lay = self._tag.get((label, size))
+        if lay is None:
+            lay = self._tag[(label, size)] = Layout(label, "Poppins Black", size, 2000, "center", 1.0, 1.5, True, 1.2)
+        padx, pady = size * 0.55, size * 0.28
+        w, h = lay.w + 2 * padx, lay.asc + lay.desc * 0.4 + 2 * pady
+        rect = skia.Rect.MakeXYWH(cx - w / 2, top - h - size * 0.75, w, h)
+        col = cfg.get("tag_color") or cfg.get("highlight") or "#ffffff"
+        c.drawRRect(skia.RRect.MakeRectXY(rect, h / 2, h / 2), stroke_paint("#000000", max(4.0, size * 0.22)))
+        c.drawRRect(skia.RRect.MakeRectXY(rect, h / 2, h / 2), fill_paint(col))
+        r, g, b, _ = rgba(col)
+        ink = "#111111" if (0.299 * r + 0.587 * g + 0.114 * b) > 140 else "#ffffff"
+        for w_, x, y, li, gi in lay.placed:
+            c.drawTextBlob(w_.blob(), rect.left() + padx + x, rect.top() + pady + y, fill_paint(ink))
 
     def draw(self, c, t):
         import bisect
@@ -1152,7 +1179,7 @@ class Captions:
         ch = self.plan.chunks[k]
         if not (ch["start"] <= t < ch["end"]):
             return
-        cfg = self.cfg
+        cfg = self.cfg_for(ch)
         lay = self.layout(k)
         style = cfg["style"]
         cx = px(cfg.get("x", "50%"), self.R.W)
@@ -1169,6 +1196,8 @@ class Captions:
         c.translate(cx, cy)
         c.scale(k_s, k_s)
         c.translate(-cx, -cy)
+        if self.cfg.get("tags") and ch.get("speaker") is not None:
+            self.draw_tag(c, cfg, cx, y0)
         sw = float(cfg.get("stroke", 0) or 0)
         spk = stroke_paint(cfg.get("stroke_color", "#000000"), sw * 2) if sw else None
         base = fill_paint(cfg.get("color", "#ffffff"))

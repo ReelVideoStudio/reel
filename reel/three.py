@@ -1061,6 +1061,8 @@ class Model3DLayer:
         self.L, self.R = L, R
         self.kind = None
         self.meshes = None
+        self.talk_meshes = None
+        self.talk_gpu = None
         self.card = None
         self.anim_tex = None
         self.video = None
@@ -1109,18 +1111,23 @@ class Model3DLayer:
         self.prim = None
         self.def_rx, self.def_ry = 0, 0
         self.def_color, self.def_metal, self.def_rough = None, None, None
-        ms = load_prepared(self.L["_model"])
         up = str(self.L.get("up", "y")).lower()
         if up not in UP_FIX:
             raise ReelError(f"up {up!r} unknown. Options: y, z, -z, -y, x, -x")
         U = UP_FIX[up]
-        if up not in ("y", "+y"):
-            for m in ms:
-                m.pos = (m.pos @ U[:3, :3].T).astype(np.float32)
-                if m.nrm is not None:
-                    m.nrm = (m.nrm @ U[:3, :3].T).astype(np.float32)
+
+        def load(pkl):
+            ms = load_prepared(pkl)
+            if up not in ("y", "+y"):
+                for m in ms:
+                    m.pos = (m.pos @ U[:3, :3].T).astype(np.float32)
+                    if m.nrm is not None:
+                        m.nrm = (m.nrm @ U[:3, :3].T).astype(np.float32)
+            return ms
+        ms = load(self.L["_model"])
         self.src_meshes = ms
-        self._norm(ms)
+        self._norm(ms)  # the talk model shares this frame, so the two line up exactly
+        self.talk_meshes = load(self.L["_model_talk"]) if self.L.get("_model_talk") else None
         self.tex_src = self.L.get("image") or self.L.get("video")
 
     def _norm(self, ms, cube_like=False):
@@ -1302,6 +1309,8 @@ class Model3DLayer:
                     arr = self._image_frame(0.0)
                     self.tex_override = _texture(_unpremul(arr))
             self.meshes = [GpuMesh(m) for m in self.src_meshes]
+            if self.talk_meshes is not None:
+                self.talk_gpu = [GpuMesh(m) for m in self.talk_meshes]
             self.override_color = override
         else:
             c = self.card
@@ -1357,10 +1366,22 @@ class Model3DLayer:
         S = rot_y(math.radians(sv[1] * lt)) @ rot_x(math.radians(-sv[0] * lt)) @ rot_z(math.radians(-sv[2] * lt))
         if self.kind == "card":
             N = np.eye(4)
+            yb = -self.card["h"] / 2
         else:
             k = float(P("size", 500)) / 2 / self.extent
             N = scale3(k, k, k) @ translate(*(-self.center))
+            yb = float(self.lo[1] - self.center[1]) * k
+        e = self._talk_env()
+        if e > 0 and self.talk_meshes is None:  # no mouth-open model: squash-bounce on the base, like images
+            N = translate(0, yb, 0) @ scale3(1 - 0.03 * e, 1 + 0.06 * e, 1 - 0.03 * e) @ translate(0, -yb, 0) @ N
         return orient(rx, ry, rz) @ S @ N
+
+    def _talk_env(self):
+        talk = self.L.get("talk", bool(self.L.get("_model_talk")))
+        if not talk:
+            return 0.0
+        who = self.L.get("speaker") or (talk if isinstance(talk, str) else "*")
+        return float(self.R.env(who, self.R.t))
 
     def _frame(self, P, lt, st):
         """Camera + projected rect (px, y up) for this frame; cached so bounds() and draw() share it."""
@@ -1494,8 +1515,9 @@ class Model3DLayer:
             setu(prog, "tex", 0)
             wire = L.get("wireframe")
             ctx.wireframe = bool(wire)
-            opaque = [g for g in self.meshes if g.mat.get("alpha") != "blend"]
-            blended = [g for g in self.meshes if g.mat.get("alpha") == "blend"]
+            gms = self.talk_gpu if self.talk_gpu is not None and self._talk_env() > 0.2 else self.meshes
+            opaque = [g for g in gms if g.mat.get("alpha") != "blend"]
+            blended = [g for g in gms if g.mat.get("alpha") == "blend"]
             for group, is_blend in ((opaque, False), (blended, True)):
                 if is_blend and group:
                     ctx.enable(moderngl.BLEND)

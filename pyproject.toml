@@ -1,0 +1,20 @@
+[project]
+name = "reel"
+version = "1.1.0"
+description = "CLI toolkit for YouTube Shorts: Kokoro AI voices, skia 2D + GPU 3D animation, image/model import, procedural music & SFX, captions, cutting and export."
+requires-python = ">=3.12"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY.md"]
+authors = [{name = "Reel"}]
+dependencies = ["skia-python>=138", "numpy", "kokoro-onnx>=0.4", "faster-whisper>=1.0", "uharfbuzz", "pyyaml", "moderngl>=5.8"]
+
+[project.scripts]
+reel = "reel.cli:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["reel"]

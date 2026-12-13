@@ -1,0 +1,114 @@
+{
+  "title": "Octopus facts (template: talking character + emoji + captions + music)",
+  "size": [1080, 1920],
+  "fps": 30,
+  "voice": {"voice": "am_michael", "speed": 1.05},
+  "music": {"style": "lofi", "seed": 3},
+  "captions": {"style": "bold", "y": "53%"},
+  "transition": {"type": "push-up", "dur": 0.3},
+  "layers": [
+    {"type": "progress", "color": "#FFE600", "height": 10},
+    {
+      "type": "character",
+      "name": "narrator",
+      "color": "#FF8A3D",
+      "size": 340,
+      "x": "50%",
+      "y": "71%",
+      "in": "rise",
+      "mood": "happy",
+      "hat": "cap"
+    }
+  ],
+  "scenes": [
+    {
+      "say": "Did you know an octopus has three hearts?",
+      "bg": {"pattern": "rays", "colors": ["#0f2a5a", "#143672"], "vignette": true},
+      "layers": [
+        {
+          "type": "text",
+          "text": "OCTOPUS FACTS",
+          "font": "Anton",
+          "size": 150,
+          "y": "11%",
+          "color": "#FFE600",
+          "stroke": 10,
+          "in": "drop",
+          "loop": "sway"
+        },
+        {"type": "emoji", "char": "🐙", "size": 460, "y": "31%", "in": "pop", "loop": "float"},
+        {"type": "text", "text": "3 ❤️❤️❤️", "size": 110, "y": "44%", "start": "@three", "in": "pop", "stroke": 10}
+      ],
+      "sfx": [{"sfx": "pop", "at": "@three"}]
+    },
+    {
+      "say": "Two hearts pump blood to the gills, and the third pumps it to the rest of the body.",
+      "bg": {"gradient": ["#3a0ca3", "#7209b7"], "angle": 160},
+      "layers": [
+        {
+          "type": "shape",
+          "shape": "circle",
+          "r": 200,
+          "y": "30%",
+          "fill": "#ffffff18",
+          "stroke": "#ffffff55",
+          "stroke_width": 6,
+          "in": "grow",
+          "loop": "pulse"
+        },
+        {"type": "emoji", "char": "🫁", "size": 230, "y": "30%", "in": "pop", "start": "@gills"},
+        {
+          "type": "text",
+          "text": "GILLS",
+          "font": "Anton",
+          "size": 100,
+          "y": "43%",
+          "start": "@gills",
+          "in": "slide-up",
+          "color": "#7CFFCB",
+          "stroke": 8
+        },
+        {
+          "type": "shape",
+          "shape": "arrow",
+          "points": [[0, 0], [0, 110]],
+          "x": "50%",
+          "y": "13%",
+          "stroke": "#FFE600",
+          "stroke_width": 18,
+          "in": "draw",
+          "start": "@third"
+        }
+      ]
+    },
+    {
+      "say": "And their blood is blue! Follow for more weird facts.",
+      "bg": {"radial": ["#00b4d8", "#03045e"], "center": ["50%", "35%"]},
+      "layers": [
+        {
+          "type": "emoji",
+          "char": "💙",
+          "size": 340,
+          "y": "27%",
+          "start": "@blue",
+          "in": "elastic",
+          "loop": "heartbeat"
+        },
+        {"type": "particles", "mode": "confetti", "x": "50%", "y": "29%", "start": "@blue"},
+        {
+          "type": "text",
+          "text": "FOLLOW FOR MORE",
+          "font": "Poppins Black",
+          "size": 84,
+          "y": "42%",
+          "start": "@follow",
+          "in": "pop",
+          "box": "#FF2D55",
+          "box_radius": 30,
+          "loop": "pulse"
+        }
+      ],
+      "sfx": [{"sfx": "sparkle", "at": "@blue"}, {"sfx": "ding", "at": "@follow", "volume": 0.5}]
+    }
+  ]
+}

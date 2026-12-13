@@ -1,0 +1,29 @@
+# environments / build
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# downloaded models (fetched on first use)
+models/*
+!models/README.md
+
+# renders and previews
+demo/
+*.mp4
+!tests/small.mp4
+*.preview.png
+*.sheet.png
+*.draft.mp4
+import-preview.png
+
+# editors / OS
+.idea/
+.vscode/
+.DS_Store
+
+# fontconfig cache markers
+.uuid

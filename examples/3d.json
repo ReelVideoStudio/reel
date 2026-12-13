@@ -1,0 +1,53 @@
+{
+  "title": "Money facts (template: 3D text, spinning coin/gem, 3D emoji, cube + flip transitions, camera tilt)",
+  "size": [1080, 1920],
+  "fps": 30,
+  "voice": {"voice": "am_fenrir", "speed": 1.05},
+  "music": {"style": "hype", "seed": 2},
+  "captions": {"style": "bold", "y": "66%"},
+  "transition": "cube",
+  "layers": [
+    {"type": "progress", "color": "#FFD23F", "height": 10}
+  ],
+  "scenes": [
+    {
+      "say": "The world's most expensive coin sold for eighteen million dollars.",
+      "bg": {"radial": ["#3b2a05", "#0b0904"], "center": ["50%", "32%"], "vignette": true},
+      "camera": {"punch": ["@eighteen"]},
+      "layers": [
+        {"type": "text3d", "text": "$18,000,000", "font": "Anton", "size": 122, "color": "#FFD23F",
+         "side_color": "#8a5a00", "y": "15%", "in": "tumble", "loop": "rock", "shadow": {"dy": 24, "blur": 24},
+         "start": "@eighteen"},
+        {"type": "model", "model": "coin", "size": 420, "y": "38%", "spin": 140, "in": "pop", "shadow": {"dy": 40, "blur": 30}},
+        {"type": "particles", "mode": "sparkles", "area": [0, 300, 1080, 900], "colors": ["#FFE9A8"]}
+      ],
+      "sfx": [{"sfx": "ding", "at": "@eighteen"}]
+    },
+    {
+      "say": "But a single pink diamond went for seventy one million.",
+      "transition": "flip",
+      "bg": {"gradient": ["#2e0a2e", "#120412"], "angle": 180},
+      "camera": {"ry": [[0, -10], ["end", 10]], "rx": 4},
+      "layers": [
+        {"type": "model", "model": "diamond", "color": "#FF7AD9", "size": 460, "y": "34%", "spin": 60, "in": "zoom",
+         "shadow": {"dy": 50, "blur": 36}},
+        {"type": "text3d", "text": "$71M", "font": "Anton", "size": 210, "color": "#FFFFFF", "side_color": "#c026d3",
+         "y": "14%", "start": "@seventy", "in": "flip-x"},
+        {"type": "model", "emoji": "💎", "size": 170, "x": "16%", "y": "52%", "loop": "turn"},
+        {"type": "model", "emoji": "🤑", "size": 170, "x": "84%", "y": "52%", "loop": "wobble"}
+      ],
+      "sfx": [{"sfx": "boom", "at": "@seventy"}]
+    },
+    {
+      "say": "Follow for more money facts!",
+      "transition": "cube-up",
+      "bg": {"pattern": "rays", "colors": ["#14532d", "#166534"]},
+      "layers": [
+        {"type": "text3d", "text": "FOLLOW", "font": "Anton", "size": 190, "color": "#A3FF7A", "side_color": "#14532d",
+         "y": "22%", "in": "flip-y", "loop": "rock"},
+        {"type": "model", "emoji": "💸", "size": 300, "y": "42%", "in": "tumble", "loop": "float"},
+        {"type": "particles", "mode": "rain", "emoji": "💵", "count": 18}
+      ]
+    }
+  ]
+}

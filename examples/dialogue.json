@@ -1,0 +1,95 @@
+{
+  "title": "Two-character skit (template: cast voices, per-speaker lip-sync, moods, reactions)",
+  "cast": {"max": {"voice": "am_puck", "speed": 1.08}, "zoe": {"voice": "af_bella", "speed": 1.05}},
+  "music": {"style": "funny", "seed": 4},
+  "captions": {"style": "pop", "y": "44%"},
+  "layers": [
+    {
+      "type": "character",
+      "name": "max",
+      "color": "#4F9DFF",
+      "x": "27%",
+      "y": "66%",
+      "size": 400,
+      "look": "right",
+      "in": "fly-left",
+      "mood": [[0, "happy"], ["@lava", "scared"], ["@sandwich", "neutral"]]
+    },
+    {
+      "type": "character",
+      "name": "zoe",
+      "color": "#FF6FAE",
+      "style": "round",
+      "x": "73%",
+      "y": "66%",
+      "size": 380,
+      "look": "left",
+      "hat": "party",
+      "in": "fly-right",
+      "mood": [[0, "smug"], ["@sandwich", "excited"]]
+    }
+  ],
+  "scenes": [
+    {
+      "say": [
+        {"speaker": "max", "text": "Zoe, why is the floor glowing?"},
+        {"speaker": "zoe", "text": "I made it lava. For science."}
+      ],
+      "bg": {"pattern": "stripes", "colors": ["#1e1b4b", "#24205a"], "angle": -25},
+      "layers": [
+        {
+          "type": "text",
+          "text": "EPISODE 1",
+          "font": "Bebas Neue",
+          "size": 120,
+          "y": "9%",
+          "color": "#a5b4fc",
+          "in": "slide-down"
+        },
+        {
+          "type": "shape",
+          "shape": "rect",
+          "w": 1080,
+          "h": 420,
+          "y": "88%",
+          "fill": {"gradient": ["#f97316", "#dc2626"], "angle": 0},
+          "start": "@lava",
+          "in": "rise",
+          "loop": {"type": "jelly", "amp": 0.02}
+        },
+        {
+          "type": "emoji",
+          "char": "🔥",
+          "size": 160,
+          "x": "50%",
+          "y": "77%",
+          "start": "@lava",
+          "in": "pop",
+          "loop": "wiggle"
+        }
+      ],
+      "sfx": [{"sfx": "boom", "at": "@lava", "volume": 0.5}]
+    },
+    {
+      "say": [
+        {"speaker": "max", "text": "What science needs lava?"},
+        {"speaker": "zoe", "text": "Toasted sandwich science."}
+      ],
+      "camera": {"punch": ["@sandwich"]},
+      "bg": {"pattern": "stripes", "colors": ["#1e1b4b", "#24205a"], "angle": -25},
+      "layers": [
+        {
+          "type": "shape",
+          "shape": "rect",
+          "w": 1080,
+          "h": 420,
+          "y": "88%",
+          "fill": {"gradient": ["#f97316", "#dc2626"], "angle": 0}
+        },
+        {"type": "emoji", "char": "🥪", "size": 300, "y": "24%", "start": "@sandwich", "in": "drop", "loop": "float"},
+        {"type": "particles", "mode": "sparkles", "area": [200, 250, 680, 450], "start": "@sandwich"}
+      ],
+      "sfx": [{"sfx": "sparkle", "at": "@sandwich"}]
+    }
+  ]
+}

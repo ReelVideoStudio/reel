@@ -1,0 +1,55 @@
+{
+  "title": "Quickstart: a complete short (voice, word-synced visuals, captions, music, SFX, 2D + 3D, transitions)",
+  "voice": {"voice": "am_michael", "speed": 1.08},
+  "music": {"style": "chill", "seed": 2},
+  "captions": {"style": "bold", "y": "70%"},
+  "transition": "cube",
+  "layers": [
+    {"type": "text", "text": "@yourchannel", "font": "Poppins Bold", "size": 42, "x": 46, "y": 150,
+     "anchor": "left", "opacity": 0.6, "comment": "watermark: global layers stay on screen the whole video"},
+    {"type": "progress", "color": "#FFB347", "height": 10}
+  ],
+  "scenes": [
+    {
+      "say": "A day on Venus is longer than its whole year.",
+      "bg": {"radial": ["#3b1d0e", "#0b0503"], "center": ["50%", "38%"]},
+      "camera": {"punch": ["@longer"]},
+      "layers": [
+        {"type": "particles", "mode": "sparkles", "count": 40, "size": 12, "colors": ["#FFE9C7"]},
+        {"type": "model", "model": "sphere", "color": "#E8B86D", "size": 520, "y": "38%", "spin": 20, "rx": 10,
+         "rough": 0.7, "in": "zoom", "shadow": {"dy": 40, "blur": 30}},
+        {"type": "text3d", "text": "VENUS", "font": "Anton", "size": 170, "color": "#FFB347", "side_color": "#7c2d12",
+         "y": "14.5%", "in": "tumble", "loop": "rock", "shadow": true}
+      ],
+      "sfx": [{"sfx": "boom", "at": "@longer", "volume": 0.5}]
+    },
+    {
+      "say": "It takes two hundred forty three days to spin once, but only two hundred twenty five days to orbit the Sun.",
+      "bg": {"gradient": ["#1e1b4b", "#0f172a"], "angle": 170},
+      "layers": [
+        {"type": "text", "text": "1 SPIN", "font": "Anton", "size": 110, "y": "17%", "color": "#FFFFFF", "stroke": 9,
+         "start": "@two", "in": "pop"},
+        {"type": "counter", "from": 0, "to": 243, "suffix": " DAYS", "font": "Anton", "size": 150, "y": "26%",
+         "color": "#FFB347", "stroke": 10, "start": "@two", "count_dur": 1.3, "in": "pop"},
+        {"type": "emoji", "char": "🌀", "size": 160, "x": "18%", "y": "21%", "start": "@spin", "in": "pop", "loop": "spin",
+         "comment": "@word cues: appears exactly when that word is spoken (see `reel plan`)"},
+        {"type": "text", "text": "1 ORBIT", "font": "Anton", "size": 110, "y": "43%", "color": "#FFFFFF", "stroke": 9,
+         "start": "@two#2", "in": "pop"},
+        {"type": "counter", "from": 0, "to": 225, "suffix": " DAYS", "font": "Anton", "size": 150, "y": "52%",
+         "color": "#7DD3FC", "stroke": 10, "start": "@two#2", "count_dur": 1.3, "in": "pop"},
+        {"type": "emoji", "char": "☀️", "size": 160, "x": "18%", "y": "47%", "start": "@orbit", "in": "pop", "loop": "pulse"}
+      ],
+      "sfx": [{"sfx": "pop", "at": "@spin"}, {"sfx": "pop", "at": "@orbit"}]
+    },
+    {
+      "say": "Follow for more space facts!",
+      "transition": "flip",
+      "bg": {"pattern": "rays", "colors": ["#3b1d0e", "#4a2512"]},
+      "layers": [
+        {"type": "text3d", "text": "FOLLOW", "font": "Anton", "size": 200, "color": "#FFB347", "side_color": "#7c2d12",
+         "y": "22%", "in": "flip-y", "loop": "rock", "shadow": true},
+        {"type": "model", "emoji": "🚀", "size": 300, "y": "42%", "in": "tumble", "loop": "float"}
+      ]
+    }
+  ]
+}

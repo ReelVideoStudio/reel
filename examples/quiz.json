@@ -1,0 +1,127 @@
+{
+  "title": "Quiz short (template: question, countdown, answer reveal, confetti)",
+  "voice": {"voice": "af_nova", "speed": 1.05},
+  "music": {"style": "upbeat", "seed": 7, "volume": 0.18},
+  "captions": false,
+  "transition": {"type": "slide-up", "dur": 0.3},
+  "layers": [{"type": "progress", "color": "#22c55e", "height": 12}],
+  "scenes": [
+    {
+      "say": "Quick quiz! What is the only planet that spins on its side?",
+      "bg": {"gradient": ["#0b1026", "#1d2b64"], "angle": 160, "vignette": 0.4},
+      "layers": [
+        {
+          "type": "text",
+          "text": "QUICK QUIZ",
+          "font": "Anton",
+          "size": 150,
+          "y": "10%",
+          "color": "#facc15",
+          "stroke": 10,
+          "in": "drop"
+        },
+        {
+          "type": "text",
+          "text": "Which planet spins on its side?",
+          "font": "Poppins ExtraBold",
+          "size": 84,
+          "width": 900,
+          "y": "26%",
+          "in": "speech",
+          "stroke": 8
+        },
+        {
+          "type": "text",
+          "text": "A) Mars",
+          "size": 80,
+          "x": "50%",
+          "y": "45%",
+          "box": "#ffffff22",
+          "box_radius": 28,
+          "start": "@only",
+          "in": "slide-left"
+        },
+        {
+          "type": "text",
+          "text": "B) Uranus",
+          "size": 80,
+          "x": "50%",
+          "y": "55%",
+          "box": "#ffffff22",
+          "box_radius": 28,
+          "start": "@planet",
+          "in": "slide-left"
+        },
+        {
+          "type": "text",
+          "text": "C) Saturn",
+          "size": 80,
+          "x": "50%",
+          "y": "65%",
+          "box": "#ffffff22",
+          "box_radius": 28,
+          "start": "@spins",
+          "in": "slide-left"
+        }
+      ]
+    },
+    {
+      "dur": 3.2,
+      "bg": {"gradient": ["#0b1026", "#1d2b64"], "angle": 160, "vignette": 0.4},
+      "layers": [
+        {
+          "type": "counter",
+          "from": 3,
+          "to": 0,
+          "count_dur": 3,
+          "ease": "linear",
+          "round": "ceil",
+          "font": "Anton",
+          "size": 400,
+          "y": "42%",
+          "color": "#ffffff",
+          "loop": "heartbeat"
+        },
+        {
+          "type": "shape",
+          "shape": "ring",
+          "r": 300,
+          "y": "42%",
+          "stroke": "#facc15",
+          "stroke_width": 22,
+          "in": {"type": "draw", "dur": 3}
+        }
+      ],
+      "sfx": [{"sfx": "tick", "at": 0}, {"sfx": "tick", "at": 1}, {"sfx": "tick", "at": 2}]
+    },
+    {
+      "say": "It's Uranus! It rolls around the sun like a ball.",
+      "bg": {"pattern": "rays", "colors": ["#14532d", "#166534"]},
+      "layers": [
+        {
+          "type": "text",
+          "text": "B) URANUS",
+          "font": "Anton",
+          "size": 170,
+          "y": "22%",
+          "color": "#86efac",
+          "stroke": 12,
+          "in": "elastic"
+        },
+        {"type": "emoji", "char": "🪐", "size": 420, "y": "48%", "in": "spin", "loop": "float"},
+        {"type": "particles", "mode": "confetti", "x": "50%", "y": "30%"},
+        {
+          "type": "text",
+          "text": "Follow for daily quizzes",
+          "size": 64,
+          "y": "74%",
+          "start": "@ball",
+          "in": "pop",
+          "box": "#16a34a",
+          "box_radius": 40
+        }
+      ],
+      "sfx": [{"sfx": "correct", "at": 0}]
+    }
+  ]
+}

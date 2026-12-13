@@ -1,0 +1,31 @@
+{
+  "title": "Edit real footage (template): replace footage.mp4 with your clip. Cuts = one scene per kept range.",
+  "music": {"style": "chill", "volume": 0.12},
+  "captions": {"style": "bold", "y": "72%"},
+  "layers": [
+    {
+      "type": "text",
+      "text": "WATCH TILL THE END",
+      "font": "Anton",
+      "size": 96,
+      "y": "10%",
+      "color": "#ffffff",
+      "stroke": 8,
+      "box": "#ef4444",
+      "box_radius": 20,
+      "end": 3,
+      "in": "pop",
+      "out": "fade"
+    },
+    {"type": "progress", "color": "#ef4444"}
+  ],
+  "scenes": [
+    {"video": {"src": "footage.mp4", "trim": [0, 2.5], "fit": "blur", "volume": 1.0, "transcribe": true}},
+    {
+      "video": {"src": "footage.mp4", "trim": [4.0, 7.0], "fit": "cover", "volume": 1.0, "transcribe": true},
+      "camera": {"zoom": 1.15},
+      "layers": [{"type": "emoji", "char": "👀", "size": 220, "x": "80%", "y": "30%", "in": "pop", "loop": "wiggle"}],
+      "sfx": [{"sfx": "swoosh", "at": 0, "volume": 0.5}]
+    }
+  ]
+}

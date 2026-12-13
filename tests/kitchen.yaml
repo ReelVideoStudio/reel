@@ -1,0 +1,71 @@
+# Coverage project: exercises every layer type, transition, bg kind and caption style switch.
+fps: 30
+voice: {voice: af_heart}
+cast:
+  bob: {voice: am_puck}
+  amy: {voice: bf_emma, fx: echo}
+music: {style: funny, seed: 2}
+captions: {style: box, y: "62%"}
+transition: slide-left
+layers:
+  - {type: progress, pos: bottom, color: "#22d3ee", height: 14}
+  - {type: text, text: "@reel", size: 40, x: "92%", y: "3%", anchor: top-right, opacity: 0.6, font: "Poppins SemiBold"}
+scenes:
+  - say:
+      - {speaker: bob, text: "Amy, I built a robot that writes my homework."}
+      - {speaker: amy, text: "Bob, that's just a toaster."}
+    bg: {pattern: dots, colors: ["#fde68a", "#fcd34d"]}
+    layers:
+      - {type: character, name: bob, color: "#60a5fa", x: "28%", y: "80%", size: 420, mood: excited, look: right, in: drop}
+      - {type: character, name: amy, color: "#f472b6", x: "72%", y: "80%", size: 400, style: round, look: left, hat: crown,
+         mood: [[0, "neutral"], ["@toaster", "smug"]], in: drop}
+      - {type: emoji, char: "🍞", size: 200, x: "50%", y: "30%", start: "@toaster", in: spin, loop: wiggle}
+      - {type: text, text: "HOMEWORK ROBOT", font: "Luckiest Guy", size: 110, y: "12%", color: "#1f2937", in: type}
+  - say: "It has a counter. Look at it go."
+    transition: zoom
+    bg: {image: bg.jpg, zoom: [1.0, 1.25]}
+    layers:
+      - {type: counter, from: 0, to: 1000000, prefix: "$", size: 150, font: "Anton", y: "35%", color: "#fef08a", stroke: 10, shadow: true}
+      - {type: shape, shape: star, r: 120, x: "20%", y: "18%", fill: "#facc15", stroke: "#92400e", stroke_width: 6, loop: spin, in: pop}
+      - {type: shape, shape: heart, w: 160, x: "80%", y: "18%", fill: "#ef4444", loop: heartbeat, in: pop}
+      - {type: shape, shape: polygon, sides: 6, r: 90, x: "50%", y: "50%", gradient: ["#22d3ee", "#a855f7"], loop: spin}
+      - {type: shape, shape: rect, w: 500, h: 16, radius: 8, x: "50%", y: "44%", fill: "#ffffff", in: wipe}
+      - {type: particles, mode: sparkles, area: [0, 0, 1080, 900]}
+  - say: "And it plays videos inside videos."
+    transition: whip
+    video: {src: small.mp4, fit: blur, volume: 0}
+    layers:
+      - {type: video, src: small.mp4, w: 600, radius: 30, border: 8, x: "50%", y: "30%", in: zoom, loop: float, shadow: true}
+      - {type: image, src: face.png, w: 260, x: "75%", y: "75%", talk: true, in: pop}
+      - {type: particles, mode: rain, emoji: "💸", count: 25}
+  - say: "Words appear exactly as I say them."
+    transition: circle
+    bg: {gradient: ["#0f172a", "#1e3a8a"], angle: 200}
+    layers:
+      - {type: text, text: "Words appear exactly as I say them", in: speech, size: 96, width: 860, y: "35%", stroke: 8,
+         highlight: {words: [exactly], color: "#f97316"}}
+      - {type: particles, mode: snow}
+  - say: "Thanks for watching!"
+    transition: {type: flash, dur: 0.3}
+    sfx: [{sfx: boom, at: 0}]
+    bg: {pattern: rays, colors: ["#7c3aed", "#6d28d9"]}
+    layers:
+      - {type: text, text: "THE END", font: "Bebas Neue", size: 220, y: "35%", in: elastic, out: fade, glow: "#ffffffaa"}
+      - {type: particles, mode: confetti, x: "50%", y: "60%", emoji: "🎉", count: 30}
+      - {type: shape, shape: line, points: [[-300, 0], [300, 0]], y: "44%", stroke: "#fde047", stroke_width: 12, in: draw}
+  - say: "Now in three dimensions."
+    transition: cube
+    bg: {image: anim.gif, fit: blur}
+    camera: {ry: [[0, -8], [2, 8]]}
+    layers:
+      - {type: text3d, text: "3D!", font: Anton, size: 200, y: "22%", in: tumble, loop: rock, shadow: true}
+      - {type: model, model: cube, image: face.png, size: 260, x: "28%", y: "45%", spin: 90}
+      - {type: model, model: coin, size: 220, x: "72%", y: "45%", spin: 120, in: flip-y}
+      - {type: model, emoji: "🍩", size: 220, x: "50%", y: "58%", loop: wobble, outline: 8}
+      - {type: image, src: anim.gif, w: 300, x: "50%", y: "80%", ry: 25, outline: 6, in: hinge, anchor: top}
+  - say: "And flipped."
+    transition: flip
+    bg: "#1e293b"
+    layers:
+      - {type: model, model: torus, size: 400, y: "35%", shading: toon, wireframe: false}
+      - {type: text, text: "FLAT TILT", size: 120, y: "55%", rx: 25, box: "#7c3aed"}

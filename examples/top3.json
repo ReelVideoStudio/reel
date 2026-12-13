@@ -1,0 +1,91 @@
+{
+  "title": "Top-3 countdown list (template: numbered ranking, word-cued reveals, karaoke captions)",
+  "voice": {"voice": "bm_george", "speed": 1.05},
+  "music": {"style": "epic", "seed": 2, "volume": 0.2},
+  "captions": {"style": "karaoke", "y": "72%"},
+  "transition": {"type": "whip", "dur": 0.3},
+  "layers": [
+    {
+      "type": "text",
+      "text": "TOP 3 DEADLIEST ANIMALS",
+      "font": "Anton",
+      "size": 92,
+      "y": "6%",
+      "color": "#fde047",
+      "stroke": 8
+    }
+  ],
+  "scenes": [
+    {
+      "say": "Number three. The box jellyfish. Its venom can stop a heart in minutes.",
+      "bg": {"radial": ["#164e63", "#020617"], "center": ["50%", "40%"]},
+      "layers": [
+        {
+          "type": "text",
+          "text": "#3",
+          "font": "Anton",
+          "size": 260,
+          "x": "18%",
+          "y": "20%",
+          "color": "#ffffff",
+          "in": "slide-right",
+          "rot": -8
+        },
+        {"type": "emoji", "char": "🪼", "size": 520, "y": "45%", "start": "@jellyfish", "in": "pop", "loop": "float"},
+        {"type": "particles", "mode": "bubbles", "start": "@jellyfish"}
+      ]
+    },
+    {
+      "say": "Number two. The saltwater crocodile. It bites harder than any animal alive.",
+      "bg": {"radial": ["#365314", "#0c0a09"], "center": ["50%", "40%"]},
+      "camera": {"punch": ["@harder"]},
+      "layers": [
+        {
+          "type": "text",
+          "text": "#2",
+          "font": "Anton",
+          "size": 260,
+          "x": "18%",
+          "y": "20%",
+          "in": "slide-right",
+          "rot": -8
+        },
+        {"type": "emoji", "char": "🐊", "size": 560, "y": "45%", "start": "@crocodile", "in": "fly-left"}
+      ],
+      "sfx": [{"sfx": "thud", "at": "@harder"}]
+    },
+    {
+      "say": "And number one. The mosquito. It kills more people than every other animal combined.",
+      "bg": {"radial": ["#7f1d1d", "#0c0a09"], "center": ["50%", "40%"]},
+      "camera": {"zoom": [[0, 1.0], ["end", 1.12]]},
+      "layers": [
+        {
+          "type": "text",
+          "text": "#1",
+          "font": "Anton",
+          "size": 300,
+          "x": "18%",
+          "y": "20%",
+          "color": "#f87171",
+          "in": "slide-right",
+          "rot": -8
+        },
+        {"type": "emoji", "char": "🦟", "size": 520, "y": "45%", "start": "@mosquito", "in": "zoom", "loop": "shake"},
+        {
+          "type": "counter",
+          "from": 0,
+          "to": 700000,
+          "suffix": " / year",
+          "size": 110,
+          "font": "Anton",
+          "y": "61%",
+          "color": "#fecaca",
+          "stroke": 8,
+          "start": "@kills",
+          "count_dur": 1.8
+        }
+      ],
+      "sfx": [{"sfx": "riser", "at": "@one", "dur": 1.0, "volume": 0.4}, {"sfx": "boom", "at": "@mosquito"}]
+    }
+  ]
+}

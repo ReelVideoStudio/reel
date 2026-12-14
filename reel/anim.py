@@ -291,7 +291,7 @@ def evaluate(layer, lt: float, ldur: float, W, H) -> State:
     """Combine in/out/loop presets for local time lt within a layer that lasts ldur seconds."""
     s = State()
     fin = layer.get("_in")
-    if fin:
+    if fin and fin["type"] != "none":  # "none" = fully visible from its first frame
         dur = fin["dur"] if fin["dur"] is not None else layer.get("_auto_in_dur", 0.8)
         p = (lt - fin.get("delay", 0)) / dur if dur > 0 else 1.0
         if p < 1:

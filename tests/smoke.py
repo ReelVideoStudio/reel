@@ -290,6 +290,11 @@ def main():
         check("keyframes interp", abs(anim.keyframes([[0, 0], [1, 100, "linear"]], 0.25) - 25) < 1e-9)
         check("keyframes string step", anim.keyframes([[0, "happy"], [2, "sad"]], 1.0) == "happy"
               and anim.keyframes([[0, "happy"], [2, "sad"]], 2.5) == "sad")
+        sq = {"type": "shape", "shape": "rect", "w": 400, "h": 400, "fill": "#ff0000"}
+        f_none = _frame(tmp, [{**sq, "in": "none"}], t=0.0, name="in-none.json")
+        f_pop = _frame(tmp, [{**sq, "in": "pop"}], t=0.0, name="in-pop.json")
+        check("in: none is visible on its first frame", f_none[960, 540, 0] > 200 and f_pop[960, 540, 0] < 50,
+              f"none {f_none[960, 540, 0]} pop {f_pop[960, 540, 0]}")
 
         section("text")
         L = Layout("hello world this wraps nicely 🐙", "Poppins Black", 80, width=500)
